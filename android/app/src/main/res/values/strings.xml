@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Sleep wheel</string>
+    <string name="widget_label">Sleep now</string>
+    <string name="widget_description">Wake-up times if you go to bed now</string>
+    <!-- %1$s is the current time, e.g. 18:44 -->
+    <string name="widget_title">Bed now (%1$s), wake at</string>
+</resources>

@@ -43,3 +43,17 @@ Deploy to https://sleep.ninosh.us as Workers static assets (`wrangler.jsonc` ser
     npx wrangler deploy
 
 `web/core.js` mirrors `sleepcycle/core.py`; change both together.
+
+## Android app and widget in `android/`
+
+A thin WebView shell around https://sleep.ninosh.us plus a native 3x2 home-screen widget, "Sleep now": wake-up times for 5 and 6 cycles if you go to bed now. A WebView shell is used because a Trusted Web Activity cannot contain a widget. The widget reads the fall-asleep minutes from the web app through the `SleepWheelNative` JavaScript bridge, and `WheelCore.java` mirrors `web/core.js`.
+
+Build (Java only, no dependencies). On NixOS the SDK comes from `android/sdk.nix`, and its `aapt2` replaces the downloaded one that cannot run there:
+
+    nix-build android/sdk.nix -o android/.sdk
+    cd android
+    SDK=$PWD/.sdk/libexec/android-sdk
+    echo "sdk.dir=$SDK" > local.properties
+    ANDROID_HOME=$SDK ./gradlew -Pandroid.aapt2FromMavenOverride=$SDK/build-tools/36.0.0/aapt2 assembleDebug
+
+For the Play upload build (`bundleRelease`), set `SLEEPWHEEL_KEYSTORE`, `SLEEPWHEEL_STORE_PASS`, `SLEEPWHEEL_KEY_ALIAS` and `SLEEPWHEEL_KEY_PASS`. The upload key lives outside the repo; losing it means a key-reset request to Play.

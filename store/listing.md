@@ -31,6 +31,9 @@ Mark the cycle count you aim for (5 cycles by default, 7h30) and a bedtime windo
 YOUR OWN NUMBERS
 Set how many minutes you need to fall asleep (15 by default), how many cycles to show, the bedtime step and how far ahead to look.
 
+HOME-SCREEN WIDGET
+Add the "Sleep now" widget to see when you would wake up for 5 or 6 cycles if you went to bed right now.
+
 PRIVATE AND SIMPLE
 No account, no ads, no tracking. Your settings stay on your phone.
 
@@ -54,4 +57,4 @@ Sleep wheel is a planning aid based on an average 90-minute cycle. Sleep varies 
 
 ## Package
 
-Built from https://sleep.ninosh.us with PWABuilder as a Trusted Web Activity. Digital Asset Links go in `web/.well-known/assetlinks.json` once Play shows the app-signing SHA-256 fingerprint.
+Native Android app in `android/` (WebView shell for https://sleep.ninosh.us with a "Sleep now" home-screen widget), uploaded to Play as a signed `bundleRelease` AAB. No Digital Asset Links are needed because it is not a Trusted Web Activity.

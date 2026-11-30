@@ -39,8 +39,12 @@ function sanitize(raw) {
 function load() {
   try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { return sanitize({}); }
 }
+/** Only exists inside the Android app: its home-screen widget cannot read localStorage. */
+function syncNative() { window.SleepWheelNative?.setLatency(state.latency); }
+
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: settings just won't persist */ }
+  syncNative();
 }
 
 let state = load();
@@ -184,6 +188,7 @@ function tick() {
   timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 100); // wake up just after the minute changes
 }
 
+syncNative();
 bindTabs();
 bindSettings();
 fillSettings();
