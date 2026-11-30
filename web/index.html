@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sleep cycles">
+  <title>Sleep cycles</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Sleep cycles</h1>
+    <time id="clock" aria-live="off"></time>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="View">
+    <button role="tab" id="tab-bed" aria-controls="panel-bed" aria-selected="true">Bedtimes</button>
+    <button role="tab" id="tab-wake" aria-controls="panel-wake" aria-selected="false" tabindex="-1">Wake-up</button>
+  </div>
+
+  <main>
+    <section id="panel-bed" role="tabpanel" aria-labelledby="tab-bed">
+      <div class="table-wrapper" role="region" tabindex="0" aria-labelledby="bed-caption">
+        <table>
+          <caption id="bed-caption">Bedtimes from now, with the wake-up time after each number of 90-minute cycles</caption>
+          <thead id="bed-head"></thead>
+          <tbody id="bed-body"></tbody>
+        </table>
+      </div>
+      <p class="muted">Dimmed times are on the next day. Cyan column and green rows are highlights; change them in Settings.</p>
+    </section>
+
+    <section id="panel-wake" role="tabpanel" aria-labelledby="tab-wake" hidden>
+      <label class="wake-input">Wake up at
+        <input id="wake-time" type="time" value="07:00" required>
+      </label>
+      <p id="wake-summary" class="muted" role="status"></p>
+      <ol id="wake-list" class="cards"></ol>
+    </section>
+  </main>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <form id="settings" autocomplete="off">
+      <label>Minutes to fall asleep <input name="latency" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+      <label>Cycles from <input name="lo" type="number" min="1" max="12" inputmode="numeric"></label>
+      <label>Cycles to <input name="hi" type="number" min="1" max="12" inputmode="numeric"></label>
+      <label>Bedtime every
+        <select name="step">
+          <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>
+          <option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option>
+        </select>
+      </label>
+      <label>Hours ahead <input name="horizon" type="number" min="1" max="24" inputmode="numeric"></label>
+      <label class="check"><input name="hlOn" type="checkbox"> Highlight</label>
+      <label>Highlight column x <input name="hlCycle" type="number" min="1" max="12" inputmode="numeric"></label>
+      <label>Window from <input name="hlStart" type="time"></label>
+      <label>Window to <input name="hlEnd" type="time"></label>
+    </form>
+    <p class="muted">Install: Chrome menu, Install app. iPhone: Share, Add to Home Screen.</p>
+  </details>
+</body>
+</html>

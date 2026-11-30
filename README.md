@@ -27,3 +27,19 @@ Termius connects over SSH, so run it on the PC: add the PC as a host (Tailscale 
     ~/Develop/sleepcycle/sleepcycle.sh
 
 Tests: `python3 -m unittest`
+
+## Web app (PWA) in `web/`
+
+Phone-first version of the same two views, no build step and no dependencies (plain HTML/CSS/ES modules).
+Installable from the browser (Chrome: Install app; iPhone: Share, Add to Home Screen) and works offline
+through a service worker. Settings (fall-asleep minutes, cycle range, highlights) are kept in `localStorage`.
+
+    cd web && python3 -m http.server 8765    # preview at http://127.0.0.1:8765
+    cd web && node --test                    # core.js tests
+
+Deploy to Cloudflare Pages (static files only, project root is the `web/` directory):
+
+    npx wrangler login                       # once
+    npx wrangler pages deploy web --project-name sleepcycle
+
+`web/core.js` mirrors `sleepcycle/core.py`; change both together.
