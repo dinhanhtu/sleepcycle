@@ -52,3 +52,9 @@ def fmt_minutes(minutes: int) -> str:
 
 def fmt_duration(n: int) -> str:
     return fmt_minutes(n * 90)
+
+
+def in_window(t: datetime, start_min: int, end_min: int) -> bool:
+    """True if t's time of day lies in [start, end] (minutes after midnight); a window may wrap midnight."""
+    m = t.hour * 60 + t.minute
+    return start_min <= m <= end_min if start_min <= end_min else m >= start_min or m <= end_min

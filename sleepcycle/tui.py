@@ -5,11 +5,12 @@ import re
 import sys
 from datetime import datetime
 
-from .core import (DEFAULT_LATENCY, VALID_STEPS, bedtimes, bedtimes_for_wake, fmt_duration,
-                   fmt_minutes, fmt_time, next_clock, wake_times)
+from .core import DEFAULT_LATENCY, VALID_STEPS, next_clock
+from .view import Line, build_bed, build_wake
 
-COL = 8  # "07:30+1" plus one space
 DEFAULT_WAKE = "07:00"
+FOOTERS = {"bed": " Tab:wake-up  t:set time  j/k:scroll  q:quit",
+           "wake": " Tab:bedtimes  t:change  q:quit"}
 
 
 def parse_cycles(text: str) -> range:
@@ -31,40 +32,15 @@ def parse_clock(text: str) -> str:
     return text.strip()
 
 
-def build_bed(now: datetime, args, width: int) -> tuple[list[str], list[str]]:
-    """Header + rows listing bedtimes with wake columns. Columns that do not fit the width are dropped."""
-    cycles = args.cycles
-    fit = max(1, (width - 1 - COL) // COL)
-    shown = range(cycles.start, min(cycles.stop, cycles.start + fit))
-    today = now.date()
-    head = [
-        f"Now {now:%a %H:%M}  Tab mode  q quit",
-        "".join([f"{'Bed at':<{COL}}", *(f"x{n:<{COL - 1}}" for n in shown)]),
-        "".join([f"{'':<{COL}}", *(f"{fmt_duration(n):<{COL}}" for n in shown)]),
-    ]
-    rows = []
-    for i, bed in enumerate(bedtimes(now, args.step, args.horizon)):
-        label = "now" if i == 0 else fmt_time(bed, today)
-        wakes = wake_times(bed, shown, args.latency)
-        rows.append("".join([f"{label:<{COL}}", *(f"{fmt_time(w, today):<{COL}}" for w in wakes)]))
-    return head, rows
-
-
-def build_wake(now: datetime, hhmm: str, args) -> tuple[list[str], list[str]]:
-    """Header + rows listing the bedtime for each cycle count that still lies in the future."""
-    wake = next_clock(now, hhmm)
-    today = now.date()
-    head = [
-        f"Now {now:%a %H:%M}  Tab mode  q quit",
-        f"Wake {fmt_time(wake, today)}  t change  asleep in {args.latency}m",
-        f"{'Cycles':<{COL}}{'Sleep':<{COL}}{'Bed at':<{COL}}{'In':<{COL}}",
-    ]
-    rows = [
-        f"{'x' + str(n):<{COL}}{fmt_duration(n):<{COL}}{fmt_time(bed, today):<{COL}}"
-        f"{fmt_minutes(int((bed - now).total_seconds() // 60)):<{COL}}"
-        for n, bed in bedtimes_for_wake(wake, now, args.cycles, args.latency)
-    ]
-    return head, rows or ["Too late: no listed cycle count fits before that wake time."]
+def parse_window(text: str) -> tuple[int, int]:
+    m = re.fullmatch(r"([^-]+)-([^-]+)", text.strip())
+    try:
+        if not m:
+            raise ValueError
+        a, b = (datetime.strptime(g.strip(), "%H:%M") for g in m.groups())
+    except ValueError:
+        raise argparse.ArgumentTypeError("use HH:MM-HH:MM, e.g. 21:00-23:00") from None
+    return a.hour * 60 + a.minute, b.hour * 60 + b.minute
 
 
 def prompt_wake(stdscr, current: str) -> tuple[str, str]:
@@ -91,21 +67,54 @@ def prompt_wake(stdscr, current: str) -> tuple[str, str]:
     return text, ""
 
 
+def make_styles() -> dict[str, int]:
+    """Colour when the terminal has it; bold/reverse/dim otherwise so the layout survives mono terminals."""
+    styles = {"": curses.A_NORMAL, "head": curses.A_BOLD, "dim": curses.A_DIM,
+              "title": curses.A_REVERSE | curses.A_BOLD, "foot": curses.A_REVERSE,
+              "now": curses.A_BOLD, "err": curses.A_BOLD, "col": curses.A_BOLD,
+              "row": curses.A_UNDERLINE, "both": curses.A_REVERSE | curses.A_BOLD}
+    if curses.has_colors():
+        curses.start_color()
+        curses.use_default_colors()
+        for pair, (fg, bg) in enumerate([
+                (curses.COLOR_CYAN, -1), (curses.COLOR_GREEN, -1), (curses.COLOR_BLACK, curses.COLOR_YELLOW),
+                (curses.COLOR_WHITE, curses.COLOR_BLUE), (curses.COLOR_YELLOW, -1),
+                (curses.COLOR_RED, -1)], start=1):
+            curses.init_pair(pair, fg, bg)
+        pair = curses.color_pair
+        styles.update(col=pair(1) | curses.A_BOLD, row=pair(2), both=pair(3) | curses.A_BOLD,
+                      title=pair(4) | curses.A_BOLD, now=pair(5) | curses.A_BOLD,
+                      err=pair(6) | curses.A_BOLD)
+    return styles
+
+
+def draw(stdscr, y: int, line: Line, width: int, styles: dict[str, int]) -> None:
+    x = 0
+    for text, style in line:
+        if x >= width - 1:
+            break
+        stdscr.addnstr(y, x, text, width - 1 - x, styles[style])
+        x += len(text)
+
+
 def run(stdscr, args) -> None:
     curses.curs_set(0)
     stdscr.timeout(1000)  # redraw each second so "now" and the future-only filter stay current
+    styles = make_styles()
     mode, wake, status, top = ("wake" if args.wake else "bed"), args.wake or DEFAULT_WAKE, "", 0
     while True:
         h, w = stdscr.getmaxyx()
         now = datetime.now()
         head, rows = build_bed(now, args, w) if mode == "bed" else build_wake(now, wake, args)
-        room = max(1, h - len(head) - 1)  # last line is reserved for prompt/status
+        room = max(1, h - len(head) - 1)  # last line is reserved for the footer/status
         top = max(0, min(top, len(rows) - room))
         stdscr.erase()
-        for y, line in enumerate(head + rows[top:top + room]):
-            stdscr.addnstr(y, 0, line, w - 1, curses.A_BOLD if y < len(head) else curses.A_NORMAL)
-        if status:
-            stdscr.addnstr(h - 1, 0, status, w - 1)
+        for y, line in enumerate(head):
+            draw(stdscr, y, line, w, styles)
+        for y, line in enumerate(rows[top:top + room], start=len(head)):
+            draw(stdscr, y, line, w, styles)
+        text, style = (status, "err") if status else (FOOTERS[mode], "foot")
+        stdscr.addnstr(h - 1, 0, text.ljust(w - 1), w - 1, styles[style])
         stdscr.refresh()
         key = stdscr.getch()
         if key != -1:
@@ -139,12 +148,18 @@ def main(argv=None) -> None:
                    help=f"minutes to fall asleep (default {DEFAULT_LATENCY})")
     p.add_argument("-w", "--wake", type=parse_clock, metavar="HH:MM",
                    help="start in wake-time mode: bedtimes for this next wake-up time")
-    p.add_argument("--once", action="store_true", help="print the table and exit (no TUI)")
+    p.add_argument("--hl-cycle", type=int, default=5, metavar="N",
+                   help="highlight the xN column in bedtime mode (default 5)")
+    p.add_argument("--hl-window", type=parse_window, default=parse_window("21:00-23:00"),
+                   metavar="HH:MM-HH:MM", help="highlight bedtimes in this window (default 21:00-23:00)")
+    p.add_argument("--no-highlight", action="store_true", help="turn both highlights off")
+    p.add_argument("--once", action="store_true",
+                   help="print the table and exit (no TUI, no colour)")
     args = p.parse_args(argv)
 
     if args.once or not sys.stdout.isatty():
         now = datetime.now()
         head, rows = build_wake(now, args.wake, args) if args.wake else build_bed(now, args, 200)
-        print("\n".join(line.rstrip() for line in head + rows))
+        print("\n".join("".join(t for t, _ in line).rstrip() for line in head + rows))
         return
     curses.wrapper(run, args)

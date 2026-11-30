@@ -9,6 +9,11 @@ TUI with two modes, 90-minute cycles. Python 3 stdlib only.
     ./sleepcycle.sh -w 06:30         # TUI, starts in wake mode for 06:30
     ./sleepcycle.sh --once           # plain table, no TUI (also used when piped)
     ./sleepcycle.sh -c 3-6 -s 30 -l 0   # cycles 3..6, bedtimes every 30 min, no fall-asleep time
+    ./sleepcycle.sh --hl-cycle 4 --hl-window 22:00-00:00   # move the highlights; --no-highlight turns them off
+
+Bedtime mode highlights the x5 column (cyan) and bedtimes from 21:00 to 23:00 (green, underlined on mono
+terminals); where they cross the cell is black on yellow. Times on a later day are dimmed, the `now` row is
+yellow, and there is a title bar and a key footer. Colour and highlights are TUI-only; `--once` prints plain text.
 
 Keys: `Tab` switch mode, `t` type a wake time (HH:MM, then Enter), `j`/`k` or arrows scroll, PgUp/PgDn page, `q` quit.
 

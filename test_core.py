@@ -1,7 +1,8 @@
 import unittest
 from datetime import datetime
 
-from sleepcycle.core import bedtimes, bedtimes_for_wake, fmt_duration, fmt_time, next_clock, wake_times
+from sleepcycle.core import (bedtimes, bedtimes_for_wake, fmt_duration, fmt_time, in_window, next_clock,
+                             wake_times)
 
 
 class BedtimesTest(unittest.TestCase):
@@ -61,6 +62,20 @@ class WakeModeTest(unittest.TestCase):
         wake = datetime(2026, 12, 1, 7, 0)
         got = [n for n, _ in bedtimes_for_wake(wake, now, range(1, 7), 15)]
         self.assertEqual(got, [5, 4, 3, 2, 1])
+
+
+class InWindowTest(unittest.TestCase):
+    def test_inclusive_bounds(self):
+        w = (21 * 60, 23 * 60)
+        at = lambda h, m: datetime(2026, 11, 30, h, m)  # noqa: E731
+        self.assertEqual([in_window(at(*t), *w) for t in [(20, 59), (21, 0), (23, 0), (23, 1)]],
+                         [False, True, True, False])
+
+    def test_window_wrapping_midnight(self):
+        w = (23 * 60, 1 * 60)
+        at = lambda h, m: datetime(2026, 11, 30, h, m)  # noqa: E731
+        self.assertEqual([in_window(at(*t), *w) for t in [(22, 59), (23, 30), (0, 30), (1, 1)]],
+                         [False, True, True, False])
 
 
 if __name__ == "__main__":
