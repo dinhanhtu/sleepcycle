@@ -1,0 +1,7 @@
+{
+  // Static assets on Workers: Cloudflare now points new Pages projects here.
+  "name": "sleepcycle",
+  "compatibility_date": "2026-11-27",
+  "assets": { "directory": "./web" },
+  "routes": [{ "pattern": "sleep.ninosh.us", "custom_domain": true }]
+}

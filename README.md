@@ -37,9 +37,9 @@ through a service worker. Settings (fall-asleep minutes, cycle range, highlights
     cd web && python3 -m http.server 8765    # preview at http://127.0.0.1:8765
     cd web && node --test                    # core.js tests
 
-Deploy to Cloudflare Pages (static files only, project root is the `web/` directory):
+Deploy to https://sleep.ninosh.us as Workers static assets (`wrangler.jsonc` serves `web/` and attaches the domain):
 
     npx wrangler login                       # once
-    npx wrangler pages deploy web --project-name sleepcycle
+    npx wrangler deploy
 
 `web/core.js` mirrors `sleepcycle/core.py`; change both together.

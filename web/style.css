@@ -101,3 +101,5 @@ input[type="time"] { font-variant-numeric: tabular-nums; }
   table { font-size: .8125rem; }
   th:first-child { padding-inline-start: .35rem; }
 }
+
+a { color: var(--col); }

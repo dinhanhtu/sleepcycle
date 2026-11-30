@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Sleep cycles",
-  "short_name": "Sleep",
+  "name": "Sleep wheel",
+  "short_name": "Sleep wheel",
   "description": "Bedtimes and wake-up times in 90-minute sleep cycles.",
   "start_url": "/",
   "scope": "/",
