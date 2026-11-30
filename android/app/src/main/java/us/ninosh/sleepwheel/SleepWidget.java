@@ -21,7 +21,9 @@ public final class SleepWidget extends AppWidgetProvider {
     private static final int[] CYCLES = {5, 6};
     private static final int[] ROW_N = {R.id.r1_n, R.id.r2_n};
     private static final int[] ROW_TIME = {R.id.r1_time, R.id.r2_time};
+    private static final int[] ROW_NEXT = {R.id.r1_next, R.id.r2_next};
     private static final int[] ROW_DUR = {R.id.r1_dur, R.id.r2_dur};
+    private static final int[] ROW_ALARM = {R.id.r1_alarm, R.id.r2_alarm};
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -57,10 +59,14 @@ public final class SleepWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.title, ctx.getString(R.string.widget_title, now.format(HM)));
         for (int i = 0; i < CYCLES.length; i++) {
             LocalDateTime wake = WheelCore.wake(now, latency, CYCLES[i]);
-            String next = wake.toLocalDate().isAfter(now.toLocalDate()) ? " +1" : "";
+            String next = wake.toLocalDate().isAfter(now.toLocalDate()) ? "+1" : "";
             views.setTextViewText(ROW_N[i], "x" + CYCLES[i]);
-            views.setTextViewText(ROW_TIME[i], wake.format(HM) + next);
+            views.setTextViewText(ROW_TIME[i], wake.format(HM));
+            views.setTextViewText(ROW_NEXT[i], next);
             views.setTextViewText(ROW_DUR[i], WheelCore.duration(CYCLES[i] * WheelCore.CYCLE_MIN));
+            views.setOnClickPendingIntent(ROW_ALARM[i], PendingIntent.getActivity(ctx, 10 + i,
+                    WheelCore.alarmIntent(wake.getHour(), wake.getMinute()),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         }
 
         PendingIntent open = PendingIntent.getActivity(ctx, 0, new Intent(ctx, MainActivity.class),

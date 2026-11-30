@@ -4,4 +4,6 @@
     <string name="widget_description">Wake-up times if you go to bed now</string>
     <!-- %1$s is the current time, e.g. 18:44 -->
     <string name="widget_title">Bed now (%1$s), wake at</string>
+    <string name="widget_set_alarm">Set alarm</string>
+    <string name="no_clock_app">No clock app found to set the alarm</string>
 </resources>

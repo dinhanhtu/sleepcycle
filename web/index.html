@@ -36,7 +36,7 @@
           <tbody id="bed-body"></tbody>
         </table>
       </div>
-      <p class="muted">Dimmed times are on the next day. Cyan column and green rows are highlights; change them in Settings.</p>
+      <p class="muted">Dimmed times are on the next day. Cyan column and green rows are highlights; change them in Settings.<span id="alarm-hint" hidden> Tap a wake-up time to set an alarm.</span></p>
     </section>
 
     <section id="panel-wake" role="tabpanel" aria-labelledby="tab-wake" hidden>
@@ -44,9 +44,21 @@
         <input id="wake-time" type="time" value="07:00" required>
       </label>
       <p id="wake-summary" class="muted" role="status"></p>
+      <button type="button" id="set-alarm" class="primary" hidden></button>
       <ol id="wake-list" class="cards"></ol>
     </section>
   </main>
+
+  <dialog id="alarm-dialog" aria-labelledby="alarm-title">
+    <form method="dialog">
+      <h1 id="alarm-title">Set alarm</h1>
+      <p id="alarm-info" class="muted"></p>
+      <div class="actions">
+        <button type="submit" value="cancel" class="secondary" autofocus>Cancel</button>
+        <button type="submit" value="set" class="primary">Set alarm</button>
+      </div>
+    </form>
+  </dialog>
 
   <details class="settings">
     <summary>Settings</summary>

@@ -42,6 +42,13 @@ function load() {
 /** Only exists inside the Android app: its home-screen widget cannot read localStorage. */
 function syncNative() { window.SleepWheelNative?.setLatency(state.latency); }
 
+/** The Android app also exposes setAlarm; in a normal browser there is no way to set an alarm, so the UI stays hidden. */
+const nativeAlarm = typeof window.SleepWheelNative?.setAlarm === "function";
+function setAlarm(hhmm) {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  window.SleepWheelNative.setAlarm(hour, minute);
+}
+
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: settings just won't persist */ }
   syncNative();
@@ -97,7 +104,12 @@ function renderBed(now) {
     wakeTimes(bed, cycles, state.latency).forEach((wake, k) => {
       const col = isCol(cycles[k]);
       const cls = [col && "col", col && inWin && "cross", dayDiff(wake, now) > 0 && "later"].filter(Boolean).join(" ");
-      tr.append(cell("td", cls, timeNode(wake, now)));
+      const td = cell("td", cls, timeNode(wake, now));
+      if (nativeAlarm) {
+        td.dataset.wake = fmtHM(wake);
+        td.dataset.info = `${i === 0 ? "Bed now" : `Bed at ${fmtHM(bed)}`} · x${cycles[k]} · ${fmtDuration(cycles[k])}`;
+      }
+      tr.append(td);
     });
     return tr;
   });
@@ -108,6 +120,10 @@ function renderWake(now) {
   const wake = nextClock(now, state.wake);
   const when = dayDiff(wake, now) > 0 ? "tomorrow" : "today";
   $("wake-summary").textContent = `Wake-up ${fmtHM(wake)} ${when}. xN = N cycles of 90 min; falling asleep takes ${state.latency} min.`;
+  if (nativeAlarm) {
+    $("set-alarm").dataset.wake = fmtHM(wake);
+    $("set-alarm").textContent = `Set alarm for ${fmtHM(wake)}`;
+  }
 
   const items = bedtimesForWake(wake, now, range(state.lo, state.hi), state.latency).map(({ n, bed }) => {
     const li = el("li", state.hlOn && n === state.hlCycle ? "hl" : "");
@@ -181,6 +197,28 @@ function bindSettings() {
   });
 }
 
+function bindAlarm() {
+  if (!nativeAlarm) return;
+  const dialog = $("alarm-dialog");
+  $("set-alarm").hidden = false;
+  $("alarm-hint").hidden = false;
+  $("set-alarm").addEventListener("click", (e) => setAlarm(e.currentTarget.dataset.wake));
+  // Delegated: the table body is rebuilt every minute.
+  $("bed-body").addEventListener("click", (e) => {
+    const td = e.target.closest("td[data-wake]");
+    if (!td) return;
+    dialog.dataset.wake = td.dataset.wake;
+    $("alarm-title").textContent = `Set alarm for ${td.dataset.wake}?`;
+    $("alarm-info").textContent = td.dataset.info;
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    const chosen = dialog.returnValue; // Esc and the back gesture leave it empty
+    dialog.returnValue = "";
+    if (chosen === "set") setAlarm(dialog.dataset.wake);
+  });
+}
+
 let timer;
 function tick() {
   render();
@@ -191,6 +229,7 @@ function tick() {
 syncNative();
 bindTabs();
 bindSettings();
+bindAlarm();
 fillSettings();
 applyTab();
 tick();

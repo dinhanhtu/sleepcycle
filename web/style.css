@@ -103,3 +103,22 @@ input[type="time"] { font-variant-numeric: tabular-nums; }
 }
 
 a { color: var(--col); }
+
+/* Android app only: wake-up cells open the alarm dialog. */
+td[data-wake] { cursor: pointer; }
+td[data-wake]:active { background: rgb(255 255 255 / .12); }
+
+button.primary, button.secondary { min-block-size: 2.75rem; padding: .5rem 1.1rem; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+button.primary { border: 0; background: var(--col); color: #04222b; }
+button.secondary { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+#set-alarm { inline-size: 100%; margin-block: .25rem .75rem; }
+
+dialog { inline-size: min(22rem, calc(100% - 2rem)); padding: 1.25rem; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius); }
+dialog h1 { margin: 0 0 .25rem; font-size: 1.2rem; }
+dialog p { margin: 0 0 1rem; }
+dialog .actions { display: flex; justify-content: flex-end; gap: .6rem; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+/* Without both rules, scrolling over the backdrop or inside the dialog scrolls the page behind it. */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }

@@ -2,10 +2,13 @@ package us.ninosh.sleepwheel;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -13,6 +16,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 /** Thin shell around the hosted web app; the widget is the native part. */
@@ -118,6 +122,19 @@ public final class MainActivity extends Activity {
         public void setLatency(int minutes) {
             WheelCore.saveLatency(ctx, minutes);
             SleepWidget.refresh(ctx);
+        }
+
+        /** Opens the clock app with a new alarm filled in; the clock shows it, so the user sees it was set. */
+        @JavascriptInterface
+        public void setAlarm(int hour, int minute) {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    ctx.startActivity(WheelCore.alarmIntent(hour, minute));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(ctx, R.string.no_clock_app, Toast.LENGTH_LONG).show();
+                }
+            });
         }
     }
 }
