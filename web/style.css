@@ -1,15 +1,20 @@
 :root {
   color-scheme: dark;
-  --bg: #0b1020;
-  --surface: #131a30;
-  --surface-2: #1b2547;
-  --border: #263056;
-  --text: #e6e9f5;
-  --muted: #8a93b2;
-  --col: #22d3ee;       /* highlighted cycle column */
-  --row: #4ade80;       /* bedtime inside the highlight window */
-  --cross: #facc15;     /* where the two meet */
-  --now: #fbbf24;
+  /* Dusk plum. Every colour in the page comes from these tokens. */
+  --bg: #150d22;
+  --glow: #2a1a4a;      /* top-of-page gradient */
+  --surface: #1f1533;
+  --surface-2: #2b1d47;
+  --border: #4a3470;
+  --text: #f4edff;
+  --muted: #a898c8;
+  --col: #ff7a6b;       /* highlighted cycle column */
+  --row: #8be0c0;       /* bedtime inside the highlight window */
+  --cross: #ffd479;     /* where the two meet */
+  --now: #ffd479;
+  --on-col: #240b08;    /* text on a filled --col */
+  --on-cross: #2a1a00;  /* text on a filled --cross */
+  --on-cross-muted: #6b4a00;
   --radius: 14px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -23,7 +28,7 @@ body {
   min-block-size: 100dvh;
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  background: radial-gradient(120% 60% at 50% -10%, #1a2550 0%, var(--bg) 60%) fixed;
+  background: radial-gradient(120% 60% at 50% -10%, var(--glow) 0%, var(--bg) 60%) fixed;
   color: var(--text);
   font-size: 1rem;
   line-height: 1.4;
@@ -57,11 +62,11 @@ tbody tr + tr > * { border-block-start: 1px solid rgb(255 255 255 / .04); }
 .day { margin-inline-start: .1em; font-size: .65em; vertical-align: super; color: var(--muted); }
 td.later { color: var(--muted); }
 thead th.col { color: var(--col); }
-td.col { color: var(--col); font-weight: 700; background: rgb(34 211 238 / .08); }
-tr.win > * { background: rgb(74 222 128 / .1); }
+td.col { color: var(--col); font-weight: 700; background: color-mix(in srgb, var(--col) 10%, transparent); }
+tr.win > * { background: color-mix(in srgb, var(--row) 16%, transparent); }
 tr.win > th { color: var(--row); }
-tr.win > td.col, td.cross { background: var(--cross); color: #14110a; font-weight: 800; }
-tr.win > td.col .day, td.cross .day { color: #5c4a00; }
+tr.win > td.col, td.cross { background: var(--cross); color: var(--on-cross); font-weight: 800; }
+tr.win > td.col .day, td.cross .day { color: var(--on-cross-muted); }
 tbody th.now { color: var(--now); }
 
 .wake-input { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -109,7 +114,7 @@ td[data-wake] { cursor: pointer; }
 td[data-wake]:active { background: rgb(255 255 255 / .12); }
 
 button.primary, button.secondary { min-block-size: 2.75rem; padding: .5rem 1.1rem; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
-button.primary { border: 0; background: var(--col); color: #04222b; }
+button.primary { border: 0; background: var(--col); color: var(--on-col); }
 button.secondary { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
 #set-alarm { inline-size: 100%; margin-block: .25rem .75rem; }
 

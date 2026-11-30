@@ -23,7 +23,7 @@ import android.window.OnBackInvokedDispatcher;
 public final class MainActivity extends Activity {
     private static final String HOST = "sleep.ninosh.us";
     private static final String HOME = "https://" + HOST + "/";
-    private static final int BACKGROUND = 0xFF0B1020;
+    private static final int BACKGROUND = 0xFF150D22;
 
     private WebView web;
 

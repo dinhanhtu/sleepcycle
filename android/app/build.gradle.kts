@@ -14,8 +14,8 @@ android {
         applicationId = "us.ninosh.sleepwheel"
         minSdk = 26
         targetSdk = 36 // Play requires API 36 for new apps since 2026-08-31
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {

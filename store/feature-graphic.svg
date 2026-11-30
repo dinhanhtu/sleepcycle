@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
   <defs>
     <radialGradient id="bg" cx="50%" cy="0%" r="130%">
-      <stop offset="0" stop-color="#26346e"/>
-      <stop offset="1" stop-color="#0b1020"/>
+      <stop offset="0" stop-color="#2a1a4a"/>
+      <stop offset="1" stop-color="#150d22"/>
     </radialGradient>
   </defs>
   <rect width="1024" height="500" fill="url(#bg)"/>
   <g transform="translate(10,-20)">
-    <path d="M247.9 142.3A120 120 0 1 0 347.6 315.1A100 100 0 0 1 247.9 142.3Z" fill="#fbbf24"/>
-    <g fill="#22d3ee">
+    <path d="M247.9 142.3A120 120 0 1 0 347.6 315.1A100 100 0 0 1 247.9 142.3Z" fill="#ffd479"/>
+    <g fill="#ff7a6b">
       <circle cx="362" cy="168" r="10"/>
       <circle cx="318" cy="118" r="6"/>
       <circle cx="396" cy="236" r="7"/>
     </g>
   </g>
   <g font-family="DejaVu Sans, Verdana, sans-serif">
-    <text x="470" y="235" font-size="72" font-weight="700" fill="#e6e9f5">Sleep wheel</text>
-    <text x="474" y="305" font-size="32" fill="#8a93b2">Bedtimes and wake-ups in</text>
-    <text x="474" y="347" font-size="32" fill="#22d3ee">90-minute sleep cycles</text>
+    <text x="470" y="235" font-size="72" font-weight="700" fill="#f4edff">Sleep wheel</text>
+    <text x="474" y="305" font-size="32" fill="#a898c8">Bedtimes and wake-ups in</text>
+    <text x="474" y="347" font-size="32" fill="#ff7a6b">90-minute sleep cycles</text>
   </g>
 </svg>
