@@ -8,3 +8,9 @@ android/app/build/
 android/local.properties
 *.jks
 android/.sdk
+.em-sdd
+.serena
+docs
+.mcp.json
+AGENTS.md
+AGENTS.project.md
