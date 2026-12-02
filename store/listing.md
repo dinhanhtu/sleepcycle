@@ -53,7 +53,7 @@ Sleep wheel is a planning aid based on an average 90-minute cycle. Sleep varies 
 - Does the app collect or share any required user data types: **No**.
 - Is all user data encrypted in transit: Yes (HTTPS).
 - Can users request deletion: not applicable, nothing is collected. Settings live in on-device storage.
-- Permissions: none.
+- Permissions: `INTERNET` (loads https://sleep.ninosh.us in the WebView) and `SET_ALARM` (widget alarm buttons). Both are normal permissions with no Play declaration; no data leaves the device.
 
 ## Package
 
