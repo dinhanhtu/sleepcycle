@@ -226,10 +226,19 @@ function tick() {
   timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 100); // wake up just after the minute changes
 }
 
+function showApkOnDesktop() {
+  const isMobile = Boolean(window.SleepWheelNative)
+    || matchMedia("(display-mode: standalone)").matches
+    || matchMedia("(pointer: coarse)").matches
+    || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (!isMobile) $("apk-link").hidden = false;
+}
+
 syncNative();
 bindTabs();
 bindSettings();
 bindAlarm();
+showApkOnDesktop();
 fillSettings();
 applyTab();
 tick();
