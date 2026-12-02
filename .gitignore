@@ -14,3 +14,4 @@ docs
 .mcp.json
 AGENTS.md
 AGENTS.project.md
+android/signing.env
