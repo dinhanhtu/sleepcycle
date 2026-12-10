@@ -57,3 +57,7 @@ Build (Java only, no dependencies). On NixOS the SDK comes from `android/sdk.nix
     ANDROID_HOME=$SDK ./gradlew -Pandroid.aapt2FromMavenOverride=$SDK/build-tools/36.0.0/aapt2 assembleDebug
 
 For the Play upload build (`bundleRelease`), set `SLEEPWHEEL_KEYSTORE`, `SLEEPWHEEL_STORE_PASS`, `SLEEPWHEEL_KEY_ALIAS` and `SLEEPWHEEL_KEY_PASS`. The upload key lives outside the repo; losing it means a key-reset request to Play.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, study, research and other noncommercial purposes. Selling it, or using it in a commercial product or service, needs a separate license from the author. This is source-available, not an OSI open-source license.
